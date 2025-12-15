@@ -1,0 +1,5 @@
+{
+  "name": "Fashion Corkboard",
+  "description": "Upload an outfit photo to generate a style mood board with matching accessories on a virtual corkboard.",
+  "requestFramePermissions": []
+}
