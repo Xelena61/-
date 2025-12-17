@@ -156,121 +156,164 @@ const App: React.FC = () => {
         // Styles for the export container
         exportContainer.style.width = `${width}px`;
         exportContainer.style.height = `${height}px`;
-        exportContainer.style.backgroundColor = '#fdfbf7'; // Warm beige/white
-        // Subtle dot pattern background
-        exportContainer.style.backgroundImage = 'radial-gradient(#d4c5b0 1.5px, transparent 1.5px)';
-        exportContainer.style.backgroundSize = '30px 30px';
-        exportContainer.style.padding = '80px 60px';
+        exportContainer.style.backgroundColor = '#faf9f6'; // Clean Alabaster White
+        exportContainer.style.padding = '100px 60px'; // Generous padding
         exportContainer.style.boxSizing = 'border-box';
         exportContainer.style.position = 'relative';
         exportContainer.style.fontFamily = "'Inter', sans-serif";
         exportContainer.style.overflow = 'hidden';
         
-        // Header Section
+        // Header Section - Minimal & Elegant
         const header = document.createElement('div');
         header.style.textAlign = 'center';
-        header.style.marginBottom = '60px';
+        header.style.marginBottom = '80px';
         header.style.position = 'relative';
         header.style.zIndex = '10';
 
         const subtitle = document.createElement('h2');
-        subtitle.innerText = `CAPSULE • ${new Date().toLocaleDateString()}`;
-        subtitle.style.fontSize = '24px';
-        subtitle.style.letterSpacing = '0.4em';
-        subtitle.style.fontWeight = '600';
-        subtitle.style.color = '#8b6b5d';
-        subtitle.style.marginBottom = '20px';
-        subtitle.style.textTransform = 'uppercase';
+        subtitle.innerText = `EDITED BY GEMINI • ${new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' }).toUpperCase()}`;
+        subtitle.style.fontSize = '14px';
+        subtitle.style.letterSpacing = '0.3em';
+        subtitle.style.fontWeight = '500';
+        subtitle.style.color = '#a0a0a0'; // Soft grey
+        subtitle.style.marginBottom = '25px';
         
         const title = document.createElement('h1');
-        title.innerText = styleDescription || "Get The Look";
-        title.style.fontSize = '96px';
+        title.innerText = styleDescription || "The Edit";
+        title.style.fontSize = '82px';
         title.style.lineHeight = '0.9';
         title.style.fontWeight = '300';
-        title.style.color = '#2d2d2d';
-        title.style.fontFamily = "'Caveat', cursive";
+        title.style.color = '#1a1a1a';
+        title.style.fontFamily = "'Caveat', cursive"; // Organic handwriting feel
+        title.style.maxWidth = '80%';
+        title.style.margin = '0 auto';
         
         header.appendChild(subtitle);
         header.appendChild(title);
         exportContainer.appendChild(header);
 
-        // Content Area - Random Collage
-        // We'll calculate positions based on a zig-zag flow to maximize space usage
-        const totalItems = accessories.length;
-        const startY = 400; // Start below header
-        const availableHeight = height - startY - 100; // Leave padding at bottom
-        const verticalStep = availableHeight / Math.max(totalItems, 3);
+        // Prepare items list including Main Image
+        const itemsToRender = [];
+        
+        // Add main image first
+        if (mainImage) {
+            itemsToRender.push({
+                type: 'main',
+                image: mainImage,
+                name: "inspiration",
+                description: "The starting point"
+            });
+        }
+        
+        // Add accessories
+        accessories.forEach(acc => {
+            if (acc.generatedImage) {
+                itemsToRender.push({
+                    type: 'accessory',
+                    image: acc.generatedImage,
+                    name: acc.name,
+                    description: acc.description
+                });
+            }
+        });
 
-        accessories.forEach((item, index) => {
-            if (!item.generatedImage) return;
+        // Content Area - Organic Flow
+        const totalItems = itemsToRender.length;
+        const startY = 350; // Start below header
+        const availableHeight = height - startY - 150; 
+        const verticalStep = availableHeight / Math.max(totalItems, 1);
 
+        itemsToRender.forEach((item, index) => {
             const itemContainer = document.createElement('div');
             itemContainer.style.position = 'absolute';
             itemContainer.style.display = 'flex';
             itemContainer.style.flexDirection = 'column';
-            itemContainer.style.alignItems = 'center';
-            itemContainer.style.width = '450px'; // roughly 40-45% of width
+            // Varied widths for natural look
+            const randomWidth = Math.floor(Math.random() * (550 - 420 + 1) + 420);
+            itemContainer.style.width = `${randomWidth}px`;
             
-            // Positioning Logic
-            // Zig-zag: Even indices on Left, Odd on Right
+            // Positioning Logic - Organic Scatter
             const isLeft = index % 2 === 0;
             
-            // Random Jitter
-            const jitterX = (Math.random() * 100) - 50; 
-            const jitterY = (Math.random() * 80) - 40;
+            // Random Jitter for organic placement
+            const jitterX = (Math.random() * 120) - 60; 
+            const jitterY = (Math.random() * 100) - 50;
             
             // Base positions
             const topPos = startY + (index * verticalStep) + jitterY;
-            // Left side base: ~50px, Right side base: ~550px
-            const leftPos = (isLeft ? 50 : 580) + jitterX;
+            
+            // More extreme horizontal placement for tension/negative space
+            const leftPos = (isLeft ? 80 : 1080 - randomWidth - 80) + jitterX;
 
             itemContainer.style.top = `${topPos}px`;
             itemContainer.style.left = `${leftPos}px`;
             
-            // Random Rotation (-8 to 8 deg)
-            const rotation = (Math.random() * 16) - 8;
+            // Slight Rotation (-6 to 6 deg)
+            const rotation = (Math.random() * 12) - 6;
             itemContainer.style.transform = `rotate(${rotation}deg)`;
             itemContainer.style.zIndex = (index + 1).toString();
 
             // Image
             const img = document.createElement('img');
-            img.src = `data:image/jpeg;base64,${item.generatedImage}`;
+            img.src = `data:image/jpeg;base64,${item.image}`;
             img.style.width = '100%';
             img.style.height = 'auto';
             img.style.objectFit = 'contain';
-            // Deep editorial shadow
-            img.style.filter = 'drop-shadow(0 25px 35px rgba(0,0,0,0.15))';
-            img.style.marginBottom = '15px';
             
-            // Text Note (Text Accompaniment)
+            // Styling based on type
+            if (item.type === 'main') {
+                // Main image styling: No multiply, add photo border/shadow
+                img.style.boxShadow = '0 20px 30px rgba(0,0,0,0.15)';
+                img.style.backgroundColor = 'white'; // In case transparent
+                img.style.padding = '12px'; // Photo border effect
+                img.style.borderRadius = '2px';
+            } else {
+                // Accessory styling: Cutout effect
+                // CRITICAL STYLE: Multiply blend mode makes the white background of the generated item
+                // dissolve into the beige background of the board, creating a "cutout" look.
+                img.style.mixBlendMode = 'multiply';
+                // Very soft, diffuse shadow for "floating" feel (no hard edges)
+                img.style.filter = 'drop-shadow(0 30px 50px rgba(0,0,0,0.12))';
+            }
+
+            img.style.marginBottom = '20px';
+            
+            // Text Note - Minimalist & Editorial
             const note = document.createElement('div');
-            note.style.backgroundColor = 'rgba(255,255,255,0.95)';
-            note.style.padding = '15px 20px';
-            note.style.boxShadow = '0 4px 6px rgba(0,0,0,0.05)';
-            note.style.maxWidth = '90%';
-            note.style.textAlign = 'center';
-            note.style.backdropFilter = 'blur(5px)';
+            // NO BACKGROUND BOX - Text floats directly on canvas
+            note.style.textAlign = isLeft ? 'left' : 'right'; // Align text towards the outside or naturally
+            note.style.padding = '0 10px';
+            note.style.opacity = '0.9';
 
             const nameEl = document.createElement('h3');
-            nameEl.innerText = item.name;
-            nameEl.style.fontSize = '32px';
+            nameEl.innerText = item.name.toLowerCase(); // Lowercase for chic minimalist vibe
+            nameEl.style.fontSize = '38px';
             nameEl.style.fontFamily = "'Caveat', cursive";
-            nameEl.style.color = '#4a4a4a';
-            nameEl.style.margin = '0 0 5px 0';
-            nameEl.style.lineHeight = '1.1';
+            nameEl.style.color = '#2a2a2a';
+            nameEl.style.margin = '0 0 8px 0';
+            nameEl.style.lineHeight = '1';
             
             const descEl = document.createElement('p');
             descEl.innerText = item.description;
-            descEl.style.fontSize = '14px';
-            descEl.style.color = '#666';
-            descEl.style.lineHeight = '1.4';
+            descEl.style.fontSize = '16px';
+            descEl.style.fontFamily = "'Inter', sans-serif";
+            descEl.style.color = '#555'; // Softer grey
+            descEl.style.lineHeight = '1.5';
             descEl.style.fontWeight = '400';
+            descEl.style.letterSpacing = '0.02em';
             
             note.appendChild(nameEl);
             note.appendChild(descEl);
             
-            itemContainer.appendChild(img);
-            itemContainer.appendChild(note);
+            // Arrange image and text based on alignment to vary the layout
+            if (isLeft && index % 3 === 0) {
+                 // Occasionally put text above for variety
+                 itemContainer.appendChild(note);
+                 itemContainer.appendChild(img);
+            } else {
+                 itemContainer.appendChild(img);
+                 itemContainer.appendChild(note);
+            }
             
             exportContainer.appendChild(itemContainer);
         });
@@ -285,8 +328,8 @@ const App: React.FC = () => {
         document.body.appendChild(hiddenWrapper);
 
         const canvas = await html2canvas(exportContainer, {
-            scale: 1, // Already high res (1080w), scale 1 is usually enough or 1.5 for retina
-            backgroundColor: '#fdfbf7',
+            scale: 1, 
+            backgroundColor: '#faf9f6',
             logging: false,
             useCORS: true,
             width: width,
@@ -297,7 +340,7 @@ const App: React.FC = () => {
         document.body.removeChild(hiddenWrapper);
         
         const link = document.createElement('a');
-        link.download = `capsule-wardrobe-${Date.now()}.png`;
+        link.download = `style-edit-${Date.now()}.png`;
         link.href = canvas.toDataURL('image/png');
         link.click();
     } catch (err) {
